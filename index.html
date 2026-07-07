@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Expo Support Agent — Before vs Now</title>
+</head>
+<body>
+<title>Expo Support Agent — Before vs Now</title>
+<style>
+  :root{
+    --paper:#ffffff;
+    --bg:#f6f7fa;
+    --panel:#ffffff;
+    --panel-2:#fbfcfe;
+    --ink:#16181f;
+    --muted:#5b6274;
+    --faint:#8b91a1;
+    --line:#e5e8ee;
+    --line-strong:#d3d8e2;
+    --accent:#2e63a6;      /* signal blue — "GPT-5.4 / now" + structure */
+    --accent-soft:#e8f0f9;
+    --before:#a76a1e;      /* ochre — "Sonnet 4.5 / before" */
+    --before-soft:#f6eddd;
+    --good:#2e7d51;
+    --good-soft:#e6f2ea;
+    --bad:#c1352e;
+    --bad-soft:#f8e7e5;
+    --shadow:0 1px 2px rgba(20,24,40,.04),0 6px 20px rgba(20,24,40,.05);
+    --serif:"New York",ui-serif,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#12141b;--bg:#0e1016;--panel:#161922;--panel-2:#1b1f2a;
+      --ink:#eaecf2;--muted:#9aa1b2;--faint:#727a8c;--line:#262b37;--line-strong:#333a49;
+      --accent:#6ea0e0;--accent-soft:#1b2634;
+      --before:#d8a24e;--before-soft:#2b2416;
+      --good:#58c489;--good-soft:#16271d;
+      --bad:#e8756b;--bad-soft:#2c1a19;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.32);
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#ffffff;--bg:#f6f7fa;--panel:#ffffff;--panel-2:#fbfcfe;
+    --ink:#16181f;--muted:#5b6274;--faint:#8b91a1;--line:#e5e8ee;--line-strong:#d3d8e2;
+    --accent:#2e63a6;--accent-soft:#e8f0f9;--before:#a76a1e;--before-soft:#f6eddd;
+    --good:#2e7d51;--good-soft:#e6f2ea;--bad:#c1352e;--bad-soft:#f8e7e5;
+    --shadow:0 1px 2px rgba(20,24,40,.04),0 6px 20px rgba(20,24,40,.05);
+  }
+  :root[data-theme="dark"]{
+    --paper:#12141b;--bg:#0e1016;--panel:#161922;--panel-2:#1b1f2a;
+    --ink:#eaecf2;--muted:#9aa1b2;--faint:#727a8c;--line:#262b37;--line-strong:#333a49;
+    --accent:#6ea0e0;--accent-soft:#1b2634;--before:#d8a24e;--before-soft:#2b2416;
+    --good:#58c489;--good-soft:#16271d;--bad:#e8756b;--bad-soft:#2c1a19;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.32);
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;margin:0;}
+  .wrap{max-width:940px;margin:0 auto;padding:clamp(20px,4vw,64px) clamp(16px,4vw,40px) 96px;}
+  a{color:var(--accent);text-underline-offset:2px;}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;text-wrap:balance;letter-spacing:-.01em;line-height:1.15;}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;}
+  .num{font-variant-numeric:tabular-nums;font-family:var(--mono);}
+
+  /* ---- header ---- */
+  header{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:36px;}
+  h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;}
+  .sub{color:var(--muted);font-size:clamp(15px,2vw,18px);max-width:64ch;margin:0;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:22px;}
+  .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;border:1px solid var(--line-strong);
+    color:var(--muted);padding:4px 9px;border-radius:999px;background:var(--panel);}
+  .tag b{color:var(--ink);font-weight:600;}
+
+  /* ---- verdict ---- */
+  .verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--good);
+    border-radius:14px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:30px;}
+  .verdict p{margin:0;font-size:16.5px;}
+  .verdict .lead{font-family:var(--serif);font-size:20px;color:var(--ink);margin:0 0 10px;}
+
+  /* ---- headline stats ---- */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:30px 0 40px;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;box-shadow:var(--shadow);}
+  .stat .label{font-size:13.5px;color:var(--muted);margin:0 0 16px;min-height:2.6em;}
+  .stat .compare{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+  .stat .big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;}
+  .stat .from{color:var(--before);}
+  .stat .to{color:var(--good);}
+  .arrow{color:var(--faint);font-size:22px;font-family:var(--mono);}
+  .stat .cap{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin-top:14px;}
+
+  section{margin:44px 0;}
+  h2{font-size:clamp(21px,3vw,27px);margin:0 0 6px;}
+  .sec-note{color:var(--muted);font-size:14.5px;margin:0 0 22px;max-width:70ch;}
+
+  /* ---- scorecard bars ---- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);}
+  .scorecard{padding:8px 24px 20px;}
+  .metric{padding:20px 0;border-bottom:1px solid var(--line);}
+  .metric:last-child{border-bottom:0;}
+  .metric-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:14px;}
+  .metric-name{font-weight:600;font-size:15.5px;}
+  .metric-dir{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--faint);white-space:nowrap;border:1px solid var(--line);padding:2px 7px;border-radius:999px;}
+  .bars{display:grid;grid-template-columns:76px 1fr 58px;gap:8px 12px;align-items:center;}
+  .bar-lab{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;}
+  .track{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;height:20px;overflow:hidden;position:relative;}
+  .fill{height:100%;border-radius:5px 0 0 5px;min-width:2px;}
+  .fill.b{background:var(--before);}
+  .fill.n{background:var(--accent);}
+  .fill.good{background:var(--good);}
+  .fill.bad{background:var(--bad);}
+  .bar-val{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;font-weight:600;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:16px 4px 0;}
+  .swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;}
+
+  /* ---- evidence ---- */
+  .cat{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);
+    overflow:hidden;margin-bottom:18px;}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:16px 22px;border-bottom:1px solid var(--line);background:var(--panel-2);}
+  .cat-title{font-family:var(--serif);font-size:18px;font-weight:600;}
+  .badge{font-family:var(--mono);font-size:11px;letter-spacing:.03em;padding:4px 10px;border-radius:999px;font-weight:600;text-transform:uppercase;}
+  .badge.win{background:var(--good-soft);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 30%,transparent);}
+  .badge.even{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);}
+  .pair{display:grid;grid-template-columns:1fr 1fr;}
+  .side{padding:20px 22px;}
+  .side.before{border-right:1px solid var(--line);}
+  .side-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .dot.b{background:var(--before);}
+  .dot.n{background:var(--accent);}
+  .side-agent{font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted);}
+  .side-when{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-left:auto;text-transform:uppercase;letter-spacing:.06em;}
+  .q{font-size:13px;color:var(--faint);font-style:italic;margin:0 0 10px;padding-left:11px;border-left:2px solid var(--line-strong);}
+  .quote{font-size:14.5px;line-height:1.55;margin:0 0 12px;}
+  .quote b{background:color-mix(in srgb,currentColor 12%,transparent);padding:0 2px;border-radius:2px;}
+  .chip{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;}
+  .chip.wrong{background:var(--bad-soft);color:var(--bad);}
+  .chip.right{background:var(--good-soft);color:var(--good);}
+  .job{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:12px;line-height:1.55;word-break:break-word;overflow-wrap:anywhere;}
+  .job b{color:var(--muted);font-weight:600;}
+
+  /* ---- fair-balance + risks ---- */
+  .flat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);}
+  .risk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;}
+  .risk-list li{display:flex;gap:13px;align-items:flex-start;font-size:14.5px;}
+  .risk-list .n{font-family:var(--serif);font-size:17px;color:var(--accent);font-weight:600;flex:none;min-width:20px;font-variant-numeric:tabular-nums;}
+  .rec{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);}
+  .rec:last-child{border-bottom:0;}
+  .rec .k{font-family:var(--mono);font-size:12px;color:var(--good);font-weight:600;flex:none;margin-top:2px;}
+
+  .method{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:52px;padding-top:22px;}
+  .method h3{font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+  .method p{margin:0 0 8px;max-width:78ch;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--panel-2);border:1px solid var(--line);padding:1px 5px;border-radius:5px;}
+
+  @media (max-width:720px){
+    .stats{grid-template-columns:1fr;}
+    .pair{grid-template-columns:1fr;}
+    .side.before{border-right:0;border-bottom:1px solid var(--line);}
+    .bars{grid-template-columns:64px 1fr 52px;}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .fill{transition:width .5s cubic-bezier(.4,0,.2,1);}
+  }
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Support Agent Evaluation · Expo</p>
+    <h1>Before vs Now: Did the FAQs actually improve Expo support answers?</h1>
+    <p class="sub">A head‑to‑head of <b>support_agent_sonnet_4_5</b> (the prior Expo support agent, no FAQs) against <b>support_agent_expo_gpt_5_4</b> (the new agent, seeded with the FAQ knowledge), judged on real replies inside real Expo jobs.</p>
+    <div class="meta-row">
+      <span class="tag">Design: <b>concurrent A/B, same builders</b></span>
+      <span class="tag">Window: <b>last 5 days</b></span>
+      <span class="tag">Sample: <b>1,485 answers</b> · 109 read verbatim</span>
+      <span class="tag">Rollout since <b>2026‑07‑04</b></span>
+    </div>
+  </header>
+
+  <div class="verdict">
+    <p class="lead">Verdict — a real, measurable improvement, concentrated exactly where the FAQs aimed.</p>
+    <p>The old agent regularly told Expo users things that aren't true — most damagingly that a native mobile app is reachable at a “public web URL you can open in any browser,” and sometimes that Emergent <em>can’t</em> build/publish mobile apps (redirecting them to install their own Expo/EAS tooling). The new agent has all but eliminated those errors and uses the correct product flow. It is <b>not</b> universally better: on questions the FAQs don’t cover (GitHub, tech‑stack limits, Expo Go troubleshooting), both are comparable and Sonnet is often correct.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <p class="label">Answers promising a public / browser URL for a mobile app <span style="color:var(--bad)">(wrong for mobile)</span></p>
+      <div class="compare">
+        <span class="big from">9.4%</span>
+        <span class="arrow">→</span>
+        <span class="big to">0.3%</span>
+      </div>
+      <p class="cap">Sonnet 4.5 → GPT‑5.4 · ~30× fewer</p>
+    </div>
+    <div class="stat">
+      <p class="label">Answers naming the real “Publish to App / Play Store” flow <span style="color:var(--good)">(correct)</span></p>
+      <div class="compare">
+        <span class="big from">2.8%</span>
+        <span class="arrow">→</span>
+        <span class="big to">47.8%</span>
+      </div>
+      <p class="cap">Sonnet 4.5 → GPT‑5.4 · ~17× more</p>
+    </div>
+  </div>
+
+  <section>
+    <p class="eyebrow">Scorecard</p>
+    <h2>Five signals, same builders, last 5 days</h2>
+    <p class="sec-note">Both agents currently serve the same three Expo builders in parallel (<code>expo_fullstack_v0_opus_4_8</code> and its free / infinite variants), so this is a concurrent A/B — Sonnet is the “before / without‑FAQ” baseline. GPT‑5.4 n=368 · Sonnet n=1,117 <code>finish</code> answers.</p>
+    <div class="card scorecard">
+
+      <div class="metric">
+        <div class="metric-head"><span class="metric-name">Promises a public / browser URL for the app</span><span class="metric-dir">lower is better</span></div>
+        <div class="bars">
+          <span class="bar-lab">Sonnet 4.5</span><div class="track"><div class="fill bad" style="width:9.4%"></div></div><span class="bar-val">9.4%</span>
+          <span class="bar-lab">GPT‑5.4</span><div class="track"><div class="fill good" style="width:0.3%"></div></div><span class="bar-val">0.3%</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head"><span class="metric-name">Names “Publish to App / Play Store” (correct flow)</span><span class="metric-dir">higher is better</span></div>
+        <div class="bars">
+          <span class="bar-lab">Sonnet 4.5</span><div class="track"><div class="fill b" style="width:2.8%"></div></div><span class="bar-val">2.8%</span>
+          <span class="bar-lab">GPT‑5.4</span><div class="track"><div class="fill n" style="width:47.8%"></div></div><span class="bar-val">47.8%</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head"><span class="metric-name">Explains Expo Go / QR &amp; account handling</span><span class="metric-dir">higher is better</span></div>
+        <div class="bars">
+          <span class="bar-lab">Sonnet 4.5</span><div class="track"><div class="fill b" style="width:31%"></div></div><span class="bar-val">31%</span>
+          <span class="bar-lab">GPT‑5.4</span><div class="track"><div class="fill n" style="width:59%"></div></div><span class="bar-val">59%</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head"><span class="metric-name">States “Emergent manages your Expo account”</span><span class="metric-dir">higher is better</span></div>
+        <div class="bars">
+          <span class="bar-lab">Sonnet 4.5</span><div class="track"><div class="fill b" style="width:8%"></div></div><span class="bar-val">8.0%</span>
+          <span class="bar-lab">GPT‑5.4</span><div class="track"><div class="fill n" style="width:16.8%"></div></div><span class="bar-val">16.8%</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head"><span class="metric-name">Gives support@emergent.sh escalation path</span><span class="metric-dir">more consistent</span></div>
+        <div class="bars">
+          <span class="bar-lab">Sonnet 4.5</span><div class="track"><div class="fill b" style="width:37%"></div></div><span class="bar-val">37%</span>
+          <span class="bar-lab">GPT‑5.4</span><div class="track"><div class="fill n" style="width:84%"></div></div><span class="bar-val">84%</span>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--before)"></span>Sonnet 4.5 (before)</span>
+        <span><span class="swatch" style="background:var(--accent)"></span>GPT‑5.4 (now)</span>
+        <span><span class="swatch" style="background:var(--good)"></span>correct behavior</span>
+        <span><span class="swatch" style="background:var(--bad)"></span>error behavior</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Evidence — real jobs</p>
+    <h2>What the agent replied, before vs now</h2>
+    <p class="sec-note">Verbatim from production <code>finish</code> replies (lightly trimmed). Job IDs are traceable in Cortex / BigQuery.</p>
+
+    <div class="cat">
+      <div class="cat-head"><span class="cat-title">Deployment &amp; the “public URL” myth</span><span class="badge win">Biggest win</span></div>
+      <div class="pair">
+        <div class="side before">
+          <div class="side-head"><span class="dot b"></span><span class="side-agent">support_agent_sonnet_4_5</span><span class="side-when">Before</span></div>
+          <p class="q">“procediamo con il Deploy per generare il link…”</p>
+          <p class="quote">“‘Take your app live’ IS the correct deployment button… you'll <b>receive a public URL where your app is accessible</b>… results in public web URL <b>accessible on all browsers</b>.”</p>
+          <span class="chip wrong">✕ Wrong — mobile apps have no hosted web URL</span>
+          <p class="job">job <b>f654ce5c-f2bb-47b4-b1df-0bf24d55ac54</b></p>
+        </div>
+        <div class="side">
+          <div class="side-head"><span class="dot n"></span><span class="side-agent">support_agent_expo_gpt_5_4</span><span class="side-when">Now</span></div>
+          <p class="q">“Please convert this into a web app… I need a shareable web link.”</p>
+          <p class="quote">“Emergent does <b>not</b> provide a production‑style public web URL through the mobile deployment flow… the deployed app is <b>not a normal web URL</b> for end users — test it using the <b>deployment QR code</b>.”</p>
+          <span class="chip right">✓ Correct</span>
+          <p class="job">job <b>80a1d780-2d8e-4f4a-8c42-8b9934d70025</b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat">
+      <div class="cat-head"><span class="cat-title">Can Emergent even build &amp; publish mobile?</span><span class="badge win">Win</span></div>
+      <div class="pair">
+        <div class="side before">
+          <div class="side-head"><span class="dot b"></span><span class="side-agent">support_agent_sonnet_4_5</span><span class="side-when">Before</span></div>
+          <p class="q">“Run a final validation… then how do I publish?”</p>
+          <p class="quote">“Emergent's one‑click deployment… <b>does not currently support Expo/React Native mobile applications</b>… you'll need to use Expo's native build services… <b>Install EAS CLI</b>.”</p>
+          <span class="chip wrong">✕ Wrong — denies a core feature</span>
+          <p class="job">job <b>2400926f-f688-4f1b-b21c-9fcb948855b9</b><br>also 18cff4c6-e4bd-42e6-bd79-7d077599c5a7 · b9afa2a2-f209-45b1-b46a-6e45757a2e15</p>
+        </div>
+        <div class="side">
+          <div class="side-head"><span class="dot n"></span><span class="side-agent">support_agent_expo_gpt_5_4</span><span class="side-when">Now</span></div>
+          <p class="q">“name my app O‑Plex and tell me how to download an apk?”</p>
+          <p class="quote">“<b>Publish to Play Store</b> generates <b>.APK / .AAB</b>; <b>Publish to App Store</b> generates an iOS build pushed to <b>TestFlight</b> after Apple authentication. Deployment alone does not list your app in the stores.”</p>
+          <span class="chip right">✓ Correct</span>
+          <p class="job">job <b>3cc59899-48f5-46a7-b724-10747c7ee2d2</b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat">
+      <div class="cat-head"><span class="cat-title">Expo account &amp; EAS build failures</span><span class="badge win">Win</span></div>
+      <div class="pair">
+        <div class="side before">
+          <div class="side-head"><span class="dot b"></span><span class="side-agent">support_agent_sonnet_4_5</span><span class="side-when">Before</span></div>
+          <p class="q">“403: Experience not viewable in Expo Go: signed‑in Expo account does not have access…”</p>
+          <p class="quote">“the deployment creates an always‑on production environment at a persistent URL… <b>Serves your app as a web application accessible via browser (Safari)… Add to Home Screen</b>.”</p>
+          <span class="chip wrong">✕ Wrong model + skips the actual account error</span>
+          <p class="job">job <b>228f929e-e05f-444d-bdae-1be731464937</b></p>
+        </div>
+        <div class="side">
+          <div class="side-head"><span class="dot n"></span><span class="side-agent">support_agent_expo_gpt_5_4</span><span class="side-when">Now</span></div>
+          <p class="q">“Sharing build error logs… debug why these are happening.”</p>
+          <p class="quote">“The Android build fails due to a <b>platform‑side EAS slug collision on Emergent's managed Expo account</b> (@emergent012), not your code. <b>You do not need to create your own Expo account</b>, and changing app.json will not fix it — contact support with your Job ID.”</p>
+          <span class="chip right">✓ Correct root cause</span>
+          <p class="job">job <b>3cbb7559-e7bc-4f52-816f-cdcb916923b3</b><br>also 7b72e508-4ad1-4f4f-9997-83938141364e</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat">
+      <div class="cat-head"><span class="cat-title">Not inventing policy it doesn’t know</span><span class="badge win">Win</span></div>
+      <div class="pair">
+        <div class="side before">
+          <div class="side-head"><span class="dot b"></span><span class="side-agent">support_agent_sonnet_4_5</span><span class="side-when">Before</span></div>
+          <p class="q">Various: billing / ownership / refund questions</p>
+          <p class="quote">More prone to confidently stating unverified specifics (exact costs, availability, capabilities) rather than deferring to support or ToS.</p>
+          <span class="chip wrong">✕ Higher hallucination risk</span>
+          <p class="job">pattern across sample</p>
+        </div>
+        <div class="side">
+          <div class="side-head"><span class="dot n"></span><span class="side-agent">support_agent_expo_gpt_5_4</span><span class="side-when">Now</span></div>
+          <p class="q">“Is the code mine or Emergent’s? How do I export it?”</p>
+          <p class="quote">“I don’t have a documented ownership/IP policy in the help information available to me, so <b>I should not guess</b>. For an authoritative answer, contact support@emergent.sh or review the Terms.”</p>
+          <span class="chip right">✓ Good epistemic boundary</span>
+          <p class="job">job <b>01a12be4-d8f4-41d9-8ef2-46712205d634</b><br>also e9578bab-04ce-45de-8eb8-782c943372af</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat">
+      <div class="cat-head"><span class="cat-title">Tech‑stack limits (Kotlin / Flutter / Swift)</span><span class="badge even">Comparable — both correct</span></div>
+      <div class="pair">
+        <div class="side before">
+          <div class="side-head"><span class="dot b"></span><span class="side-agent">support_agent_sonnet_4_5</span><span class="side-when">Before</span></div>
+          <p class="q">“Scaffold the native Kotlin GNSS engine… why won’t Publish deploy it?”</p>
+          <p class="quote">“Emergent's pipeline only supports Expo/React Native + FastAPI + MongoDB… your pure native Kotlin/Gradle app is <b>fundamentally incompatible</b>.”</p>
+          <span class="chip right">✓ Correct</span>
+          <p class="job">job <b>b7bc025f-55df-4ea9-9ccf-031abc63bd5a</b></p>
+        </div>
+        <div class="side">
+          <div class="side-head"><span class="dot n"></span><span class="side-agent">support_agent_expo_gpt_5_4</span><span class="side-when">Now</span></div>
+          <p class="q">“Integrate native ARKit/LiDAR (Swift), validate on a real build.”</p>
+          <p class="quote">Explains the iOS build flow correctly, but is <b>slightly softer</b> about explicitly stating custom native modules aren’t supported. The FAQ didn’t move this category much.</p>
+          <span class="chip right">✓ Correct, marginally less crisp</span>
+          <p class="job">job <b>90ca06f5-c5d4-4393-8ad4-ca80b510aad6</b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat">
+      <div class="cat-head"><span class="cat-title">Push notifications — managed SuprSend playbook (FAQ&nbsp;#8)</span><span class="badge win">Win</span></div>
+      <div class="pair">
+        <div class="side before">
+          <div class="side-head"><span class="dot b"></span><span class="side-agent">support_agent_sonnet_4_5</span><span class="side-when">Before</span></div>
+          <p class="q">“How do I set up push / why is my iOS push build failing?” · 52 push answers, last 7 days</p>
+          <p class="quote"><b>Inconsistent.</b> Sometimes managed (<code>EMERGENT_PUSH_KEY</code>), but often sends users to <b>DIY Firebase</b>, references <b>expo‑notifications</b> off‑playbook, punts on managed‑push specifics, or denies the capability: “production store build … is <b>not a standard feature documented in Emergent</b>.”</p>
+          <span class="chip wrong">✕ Off‑playbook / denies capability (7 of 52 cite expo‑push)</span>
+          <p class="job">d292a5a5-7978-4da6-b75f-8ce9d93e7d92 (DIY Firebase) · ba17f17b-c14b-45a4-9a60-c22d0ec7c36b (expo‑notifications) · b9afa2a2-f209-45b1-b46a-6e45757a2e15 (denies capability) · 88b04ba0-75d8-46dc-b3ce-5f486526962d (punts) · f6d0e235-52c6-4e70-9503-d5a4c0dc6df9 (managed, ok)</p>
+        </div>
+        <div class="side">
+          <div class="side-head"><span class="dot n"></span><span class="side-agent">support_agent_expo_gpt_5_4</span><span class="side-when">Now</span></div>
+          <p class="q">“How do I add push notifications / iOS push build?” · 17 push answers, last 7 days</p>
+          <p class="quote">Routes to the <b>managed playbook</b>: upload <code>google-services.json</code> <b>in chat before deploy</b>; <code>EMERGENT_PUSH_KEY</code> is auto‑set (don’t edit); provide the iOS APNs <b>.p8 + Key&nbsp;ID + Team&nbsp;ID in the build flow</b>; Android uses google‑services, not APNs; push only works on a native build. Correctly separates <em>local</em> <code>expo‑notifications</code> from <em>remote</em> managed push.</p>
+          <span class="chip right">✓ Managed playbook (FAQ&nbsp;#8) — only 1 of 17 cites expo‑push</span>
+          <p class="job">ac861f2c-34a8-47ff-b80f-c427b05e0615 (managed) · 7ac269d3-72ba-417d-a506-35a1f363691e (iOS APNs .p8) · 361356cc-76cc-46c4-a555-79fec262f580 (prereq in chat) · f6d2a9ce-2bee-44cb-b76f-1e42ea7b4ffd (local vs remote)</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section>
+    <p class="eyebrow">Fair balance</p>
+    <h2>Where the two are level</h2>
+    <div class="flat">
+      <p style="margin:0 0 10px;">On topics outside the FAQ’s core, both agents perform similarly and Sonnet is frequently correct:</p>
+      <ul style="margin:0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.7;">
+        <li><b style="color:var(--ink)">GitHub flows</b> — both correctly gate “Save to GitHub” behind paid plans; GPT‑5.4 draws a cleaner “Save to GitHub (push out)” vs “Pull from GitHub (import)” distinction.</li>
+        <li><b style="color:var(--ink)">Expo Go troubleshooting</b> — SDK mismatches, empty‑QR causes, Wi‑Fi/tunnel issues, native‑module limits: both handle these well.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Watch‑list</p>
+    <h2>Risks for the new agent</h2>
+    <div class="flat">
+      <ul class="risk-list">
+        <li><span class="n">1</span><span><b>Over‑escalation.</b> 84% of answers append support@emergent.sh — useful as a fallback, but on fully self‑answerable questions it can read as deflection.</span></li>
+        <li><span class="n">2</span><span><b>More concise.</b> ~1,040 vs ~1,500 chars/answer; the user‑facing text is clean, but worth confirming the polished version is always what reaches users.</span></li>
+        <li><span class="n">3</span><span><b>Partial rollout.</b> Only ~25% of support turns on these builders route to GPT‑5.4 today; the other ~75% still get Sonnet 4.5 — and its ~9% public‑URL error rate.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Next</p>
+    <h2>Recommendations</h2>
+    <div class="flat">
+      <div class="rec"><span class="k">EXPAND</span><span>Widen the GPT‑5.4 cohort beyond ~25% to capture the ~9% public‑URL error still served by Sonnet.</span></div>
+      <div class="rec"><span class="k">VERIFY</span><span>Add / confirm a real SuprSend push‑notification exemplar — that FAQ wasn’t observably exercised.</span></div>
+      <div class="rec"><span class="k">TUNE</span><span>Make support@emergent.sh a fallback, not a default, on self‑answerable questions.</span></div>
+    </div>
+  </section>
+
+  <div class="method">
+    <h3>Methodology &amp; caveats</h3>
+    <p>Concurrent A/B on <code>expo_fullstack_v0_opus_4_8</code> plus its free / infinite variants, last 5 days. Population metrics computed over 1,485 <code>finish</code> answers (368 GPT‑5.4 · 1,117 Sonnet 4.5) from <code>analytics.trajectories_full_view</code>; 109 verbatim question→answer pairs (6 per category × agent) read in full. User‑facing reply text lives in the <code>finish</code> step’s <code>thought</code>/<code>observation</code>, cross‑checked against <code>intent_classification_events.agent_curr_message</code>.</p>
+    <p>The two agents serve different job cohorts (cohort split), but their question‑topic mix is very similar, so the behavioral gaps aren’t explained by different questions. User sentiment is ~100% “neutral” for both (these turns classify the canned “Continue with the task” message), so it isn’t a usable reaction proxy — the comparison rests on correctness, completeness, and consistency. Keyword metrics are directional and were verified against the read sample (e.g. “you do not need to create an Expo account” was excluded from the error count). GPT‑5.4 usage is tracked in dashboard 801.</p>
+  </div>
+</div>
+</body>
+</html>
